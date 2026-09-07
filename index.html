@@ -271,7 +271,11 @@ section{padding:96px 0;position:relative}
 .api-desc{color:var(--muted);font-size:14px;margin-bottom:18px}
 .api-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:760px){.api-cols{grid-template-columns:1fr}}
-.api-block h5{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px;display:flex;justify-content:space-between}
+.api-block h5{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.lang-tabs{display:flex;gap:4px;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.lang-tab{font-family:var(--font-mono);font-size:10.5px;padding:3px 8px;border-radius:6px;cursor:pointer;color:var(--muted);border:1px solid var(--line-soft);background:transparent;transition:.15s}
+.lang-tab:hover{color:var(--text);border-color:var(--line)}
+.lang-tab.active{color:var(--text);background:var(--panel-2);border-color:var(--teal)}
 .code{font-family:var(--font-mono);font-size:12.5px;background:var(--ink);border:1px solid var(--line-soft);border-radius:10px;padding:14px;overflow:auto;white-space:pre;color:var(--text);line-height:1.65}
 .code .k{color:var(--get)}.code .s{color:var(--post)}.code .n{color:var(--put)}.code .p{color:var(--muted)}
 .send-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -501,7 +505,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0;margin-top:40px}
         <div class="api-desc" id="apiDesc"></div>
         <div class="api-cols">
           <div class="api-block">
-            <h5>Request</h5>
+            <h5>Request <div class="lang-tabs" id="langTabs"></div></h5>
             <div class="code" id="apiReq"></div>
           </div>
           <div class="api-block">
@@ -635,25 +639,93 @@ const PROJECTS = [
      "One-click copy, download &amp; local save",
      "Personal prompt library — no backend, no data leaves the browser"],
    stack:["React","LocalStorage","Clipboard API"],
-   live:"https://parthasarathi-prompt-enhancer.netlify.app/", repo:"#"},
+   live:"https://parthasarathi-prompt-enhancer-app.netlify.app/#enhancer", repo:"#"},
 ];
 
+const API_HOST = "https://api.parthasarathi.dev";
 const APIS = [
   {m:"get", path:"/api/v1/developer/{id}", code:"200 OK", desc:"Fetch a developer profile. The pattern behind most read endpoints I ship — path param, JPA lookup, DTO response.",
+   url:"/api/v1/developer/1027", headers:[["Authorization","Bearer <token>"],["Accept","application/json"]], body:null,
    req:`<span class="k">GET</span> /api/v1/developer/1027 <span class="p">HTTP/1.1</span>\nHost: api.parthasarathi.dev\nAuthorization: Bearer &lt;token&gt;\nAccept: application/json`,
    resp:`{\n  <span class="k">"id"</span>: <span class="n">1027</span>,\n  <span class="k">"name"</span>: <span class="s">"Parthasarathi S"</span>,\n  <span class="k">"role"</span>: <span class="s">"Backend Engineer"</span>,\n  <span class="k">"years"</span>: <span class="n">4</span>,\n  <span class="k">"stack"</span>: [<span class="s">"Java"</span>, <span class="s">"Spring Boot"</span>]\n}`},
   {m:"post", path:"/api/v1/orders", code:"201 Created", desc:"Create a resource with server-side validation. Bean Validation on the way in, a Location header on the way out.",
+   url:"/api/v1/orders", headers:[["Content-Type","application/json"]], body:{sku:"SB-1027",qty:2,customerId:88},
    req:`<span class="k">POST</span> /api/v1/orders <span class="p">HTTP/1.1</span>\nContent-Type: application/json\n\n{\n  <span class="k">"sku"</span>: <span class="s">"SB-1027"</span>,\n  <span class="k">"qty"</span>: <span class="n">2</span>,\n  <span class="k">"customerId"</span>: <span class="n">88</span>\n}`,
    resp:`{\n  <span class="k">"id"</span>: <span class="s">"ord_9fa1"</span>,\n  <span class="k">"status"</span>: <span class="s">"CONFIRMED"</span>,\n  <span class="k">"total"</span>: <span class="n">3998</span>,\n  <span class="k">"createdAt"</span>: <span class="s">"2025-08-14T09:22Z"</span>\n}`},
   {m:"put", path:"/api/v1/developer/{id}", code:"200 OK", desc:"Full replace of a resource — idempotent. Same body sent twice yields the same state.",
+   url:"/api/v1/developer/1027", headers:[["Content-Type","application/json"]], body:{role:"Senior Backend Engineer",years:4},
    req:`<span class="k">PUT</span> /api/v1/developer/1027 <span class="p">HTTP/1.1</span>\nContent-Type: application/json\n\n{\n  <span class="k">"role"</span>: <span class="s">"Senior Backend Engineer"</span>,\n  <span class="k">"years"</span>: <span class="n">4</span>\n}`,
    resp:`{\n  <span class="k">"id"</span>: <span class="n">1027</span>,\n  <span class="k">"role"</span>: <span class="s">"Senior Backend Engineer"</span>,\n  <span class="k">"updated"</span>: <span class="n">true</span>\n}`},
   {m:"patch", path:"/api/v1/developer/{id}", code:"200 OK", desc:"Partial update. Only the fields in the body change — everything else is left untouched.",
+   url:"/api/v1/developer/1027", headers:[["Content-Type","application/json"]], body:{status:"available"},
    req:`<span class="k">PATCH</span> /api/v1/developer/1027 <span class="p">HTTP/1.1</span>\nContent-Type: application/json\n\n{ <span class="k">"status"</span>: <span class="s">"available"</span> }`,
    resp:`{\n  <span class="k">"id"</span>: <span class="n">1027</span>,\n  <span class="k">"status"</span>: <span class="s">"available"</span>,\n  <span class="k">"patchedFields"</span>: [<span class="s">"status"</span>]\n}`},
   {m:"del", path:"/api/v1/sessions/{token}", code:"204 No Content", desc:"Revoke a session / log out. Returns no body — the absence of a payload is the confirmation.",
+   url:"/api/v1/sessions/eyJ…", headers:[["Authorization","Bearer <token>"]], body:null,
    req:`<span class="k">DELETE</span> /api/v1/sessions/eyJ… <span class="p">HTTP/1.1</span>\nAuthorization: Bearer &lt;token&gt;`,
    resp:`<span class="p">(no content)</span>\n\n<span class="p"># session invalidated,</span>\n<span class="p"># token added to blocklist</span>`},
+];
+
+/* ============ CODE GENERATORS: request languages ============ */
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function genCurl(a){
+  const method=a.m==='del'?'DELETE':a.m.toUpperCase();
+  const hasBody=!!a.body;
+  let out=`<span class="k">curl</span> -X <span class="k">${method}</span> <span class="s">"${escHtml(API_HOST+a.url)}"</span> \\\n`;
+  (a.headers||[]).forEach(([k,v])=>{ out+=`  -H <span class="s">"${escHtml(k)}: ${escHtml(v)}"</span> \\\n`; });
+  if(hasBody){ out+=`  -d <span class="s">'${escHtml(JSON.stringify(a.body))}'</span>`; }
+  else { out=out.replace(/ \\\n$/,''); }
+  return out;
+}
+function genJs(a){
+  const method=a.m==='del'?'DELETE':a.m.toUpperCase();
+  const lines=[`<span class="k">const</span> res = <span class="k">await</span> <span class="k">fetch</span>(<span class="s">"${escHtml(API_HOST+a.url)}"</span>, {`,
+    `  method: <span class="s">"${method}"</span>,`];
+  if(a.headers&&a.headers.length){
+    lines.push(`  headers: {`);
+    a.headers.forEach(([k,v],i)=>lines.push(`    <span class="s">"${escHtml(k)}"</span>: <span class="s">"${escHtml(v)}"</span>${i<a.headers.length-1?',':''}`));
+    lines.push(`  }${a.body?',':''}`);
+  }
+  if(a.body) lines.push(`  body: <span class="k">JSON.stringify</span>(${escHtml(JSON.stringify(a.body))})`);
+  lines.push(`});`, `<span class="k">const</span> data = <span class="k">await</span> res.<span class="k">json</span>();`);
+  return lines.join('\n');
+}
+function genPython(a){
+  const method=a.m==='del'?'delete':a.m;
+  const lines=[`<span class="k">import</span> requests`, ``];
+  let call=`requests.<span class="k">${method}</span>(\n    <span class="s">"${escHtml(API_HOST+a.url)}"</span>`;
+  if(a.headers&&a.headers.length){
+    call+=`,\n    headers={${a.headers.map(([k,v])=>`<span class="s">"${escHtml(k)}"</span>: <span class="s">"${escHtml(v)}"</span>`).join(', ')}}`;
+  }
+  if(a.body) call+=`,\n    json=${escHtml(JSON.stringify(a.body))}`;
+  call+=`\n)`;
+  lines.push(`resp = ${call}`, `<span class="k">print</span>(resp.json())`);
+  return lines.join('\n');
+}
+function genJava(a){
+  const method=a.m==='del'?'DELETE':a.m.toUpperCase();
+  const lines=[`<span class="p">// java.net.http.HttpClient — JDK 11+</span>`,
+    `HttpClient client = HttpClient.newHttpClient();`,
+    `HttpRequest request = HttpRequest.newBuilder()`,
+    `    .uri(URI.create(<span class="s">"${escHtml(API_HOST+a.url)}"</span>))`];
+  (a.headers||[]).forEach(([k,v])=>lines.push(`    .header(<span class="s">"${escHtml(k)}"</span>, <span class="s">"${escHtml(v)}"</span>)`));
+  if(a.body){
+    const escaped=JSON.stringify(a.body).replace(/"/g,'\\"');
+    lines.push(method==='PATCH'
+      ? `    .method(<span class="s">"PATCH"</span>, HttpRequest.BodyPublishers.ofString(<span class="s">"${escHtml(escaped)}"</span>))`
+      : `    .${method}(HttpRequest.BodyPublishers.ofString(<span class="s">"${escHtml(escaped)}"</span>))`);
+  } else {
+    lines.push(`    .${method}()`);
+  }
+  lines.push(`    .build();`, `HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());`);
+  return lines.join('\n');
+}
+const LANGS=[
+  {id:'http',label:'HTTP',gen:a=>a.req},
+  {id:'curl',label:'cURL',gen:genCurl},
+  {id:'js',label:'JavaScript',gen:genJs},
+  {id:'python',label:'Python',gen:genPython},
+  {id:'java',label:'Java',gen:genJava},
 ];
 
 /* ============ RENDER: skills ============ */
@@ -718,18 +790,32 @@ XP.forEach(x=>{
 
 /* ============ RENDER: API console ============ */
 const apiTabs=document.getElementById('apiTabs');
-let curApi=0;
+let curApi=0, curLang='http';
 APIS.forEach((a,i)=>{
   const t=document.createElement('div'); t.className='api-tab'+(i===0?' active':'');
   t.innerHTML=`<span class="mtag ${a.m}">${a.m==='del'?'DELETE':a.m.toUpperCase()}</span>`;
   t.addEventListener('click',()=>selectApi(i)); apiTabs.appendChild(t);
 });
+const langTabs=document.getElementById('langTabs');
+LANGS.forEach(l=>{
+  const b=document.createElement('span'); b.className='lang-tab'+(l.id===curLang?' active':''); b.textContent=l.label;
+  b.addEventListener('click',()=>{
+    curLang=l.id;
+    [...langTabs.children].forEach(c=>c.classList.toggle('active',c===b));
+    renderReq();
+  });
+  langTabs.appendChild(b);
+});
+function renderReq(){
+  const a=APIS[curApi], lang=LANGS.find(l=>l.id===curLang);
+  document.getElementById('apiReq').innerHTML=lang.gen(a);
+}
 function selectApi(i){
   curApi=i; const a=APIS[i];
   [...apiTabs.children].forEach((c,k)=>c.classList.toggle('active',k===i));
   document.getElementById('apiPath').innerHTML=`<span class="mtag ${a.m}">${a.m==='del'?'DELETE':a.m.toUpperCase()}</span> &nbsp;${a.path}`;
   document.getElementById('apiDesc').textContent=a.desc;
-  document.getElementById('apiReq').innerHTML=a.req;
+  renderReq();
   document.getElementById('apiResp').innerHTML=a.resp;
   document.getElementById('apiCode').textContent=a.code;
   document.getElementById('apiStatus').classList.remove('show');
