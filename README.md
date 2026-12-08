@@ -102,7 +102,6 @@ He focuses on:
 - Experience timeline
 - Skill cards grouped by stack area
 - Project cards with live links
-- GitHub profile stats integration
 - Interactive API showcase with request/response examples
 - Backend utility playground tools like:
   - JWT decoder
@@ -135,7 +134,7 @@ Since this is a static website, you can run it easily.
 
 ### Option 1: Open directly
 
-Open the `index.html` file in a browser. Fonts, the GitHub stats and the contact form need an internet connection; the rest of the page works offline.
+Open the `index.html` file in a browser. Fonts and the contact form need an internet connection; the rest of the page works offline.
 
 ### Option 2: Use a local server
 
