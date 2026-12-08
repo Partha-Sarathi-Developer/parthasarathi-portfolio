@@ -118,11 +118,16 @@ He focuses on:
 
 ```bash
 parthasarathi-portfolio/
-├── index.html
-├── README.md
-├── .git/
-└── .vscode/
+├── index.html        # the whole site (HTML, CSS, JS)
+├── og-image.png      # social share preview (1200x630)
+├── robots.txt
+├── sitemap.xml
+├── wrangler.jsonc    # Cloudflare Workers static assets config
+├── .assetsignore     # repo files that must not be published
+└── README.md
 ```
+
+Optional: add a `resume.pdf` next to `index.html`. The "Download résumé" button appears automatically when the file is deployed and stays hidden otherwise.
 
 ## Run Locally
 
@@ -130,7 +135,7 @@ Since this is a static website, you can run it easily.
 
 ### Option 1: Open directly
 
-Open the `index.html` file in a browser.
+Open the `index.html` file in a browser. Fonts, the GitHub stats and the contact form need an internet connection; the rest of the page works offline.
 
 ### Option 2: Use a local server
 
