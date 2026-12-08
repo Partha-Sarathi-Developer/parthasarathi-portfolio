@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://parthasarathi.dev/sitemap.xml
+Sitemap: https://partha-sarathi-developer.github.io/parthasarathi-portfolio/sitemap.xml
