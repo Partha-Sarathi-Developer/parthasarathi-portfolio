@@ -22,7 +22,7 @@ This repository contains the source code for the personal portfolio website of P
 
 - GitHub: https://github.com/Partha-Sarathi-Developer
 - LinkedIn: https://www.linkedin.com/in/parthasarathi-s-53b7191a1
-- Portfolio: https://parthasarathi.dev
+- Portfolio: https://partha-sarathi-developer.github.io/parthasarathi-portfolio
 
 ## About the Developer
 
