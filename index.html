@@ -231,18 +231,6 @@ section{padding:96px 0;position:relative}
 .proj-links a{font-family:var(--font-mono);font-size:12px;color:var(--teal);border:1px solid var(--line);padding:7px 12px;border-radius:8px;transition:.2s}
 .proj-links a:hover{border-color:var(--teal);background:var(--panel-2)}
 
-/* ---------- GitHub activity ---------- */
-.gh-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-top:22px;box-shadow:var(--glow)}
-.gh-head{display:flex;align-items:center;gap:11px;margin-bottom:4px}
-.gh-head .ic{color:var(--teal);font-family:var(--font-mono);font-size:18px}
-.gh-head h4{font-family:var(--font-display);font-size:17px}
-.gh-card .gh-sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
-.gh-stats{display:flex;gap:0;flex-wrap:wrap}
-.gh-stat{flex:1;min-width:110px;text-align:left;padding-right:20px}
-.gh-stat .n{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
-.gh-stat .l{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
-.gh-stat .n .skel{display:inline-block;width:34px;height:22px;border-radius:5px;background:var(--panel-2);animation:pulse 1.4s ease-in-out infinite}
-
 /* ---------- Experience ---------- */
 .tl{position:relative;padding-left:34px}
 .tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--teal),var(--line))}
@@ -526,15 +514,6 @@ html[data-theme="light"] .verb.patch,html[data-theme="light"] .mtag.patch{color:
     <h2 class="sec-title reveal">Things I've shipped</h2>
     <p class="sec-sub reveal">Side projects built outside the day job — live and running, not just screenshots.</p>
     <div class="proj-grid" id="projectGrid"></div>
-    <div class="gh-card reveal">
-      <div class="gh-head"><span class="ic">◧</span><h4>GitHub Activity</h4></div>
-      <p class="gh-sub">Live stats fetched directly from my GitHub profile</p>
-      <div class="gh-stats" id="ghStats">
-        <div class="gh-stat"><div class="n"><span class="skel"></span></div><div class="l">Repositories</div></div>
-        <div class="gh-stat"><div class="n"><span class="skel"></span></div><div class="l">Followers</div></div>
-        <div class="gh-stat"><div class="n"><span class="skel"></span></div><div class="l">Following</div></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -816,28 +795,6 @@ PROJECTS.forEach(p=>{
     </div>`;
   projectGrid.appendChild(el);
 });
-
-/* ============ RENDER: live GitHub activity ============ */
-(async function(){
-  const GH_USER='Partha-Sarathi-Developer';
-  const stats=document.querySelectorAll('#ghStats .gh-stat .n');
-  try{
-    // cache for the session so repeat views do not burn the unauthenticated rate limit
-    let d=null;
-    try{ d=JSON.parse(sessionStorage.getItem('ghStats')||'null'); }catch(e){}
-    if(!d){
-      const res=await fetch(`https://api.github.com/users/${GH_USER}`);
-      if(!res.ok) throw new Error('rate limited');
-      d=await res.json();
-      try{ sessionStorage.setItem('ghStats',JSON.stringify({public_repos:d.public_repos,followers:d.followers,following:d.following})); }catch(e){}
-    }
-    stats[0].textContent=d.public_repos ?? '—';
-    stats[1].textContent=d.followers ?? '—';
-    stats[2].textContent=d.following ?? '—';
-  }catch(e){
-    stats.forEach(s=>s.innerHTML='<span style="color:var(--muted)">—</span>');
-  }
-})();
 
 /* ============ RENDER: timeline ============ */
 const tl=document.getElementById('timeline');
